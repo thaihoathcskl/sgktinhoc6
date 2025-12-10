@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách Giáo Khoa Tin Học 6 - KẾT NỐI TRI THỨC (Bản Đầy Đủ)</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --sidebar-width: 320px;
+            --sidebar-bg: #f8f9fa;
+            --font-base: 18px;
+            --brightness: 1;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --sidebar-bg: #1e1e1e;
+            --primary-color: #4dabf7;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: var(--font-base);
+            filter: brightness(var(--brightness));
+            overflow: hidden; 
+        }
+
+        /* --- LAYOUT --- */
+        .app-container { display: flex; height: 100vh; }
+        
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            border-right: 1px solid #ccc;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.3s;
+            z-index: 100;
+        }
+        .sidebar.collapsed { transform: translateX(-100%); margin-right: calc(var(--sidebar-width) * -1); }
+        
+        .sidebar-header { padding: 20px; background: var(--primary-color); color: white; text-align: center; border-bottom: 4px solid rgba(0,0,0,0.1); }
+        .sidebar-content { flex: 1; overflow-y: auto; padding: 10px; }
+        
+        .toc-list { list-style: none; padding: 0; margin: 0; }
+        .toc-topic { 
+            font-weight: bold; 
+            margin-top: 15px; 
+            padding: 8px 10px; 
+            background: rgba(0,0,0,0.05); 
+            border-radius: 4px; 
+            color: var(--primary-color);
+            text-transform: uppercase;
+            font-size: 0.9em;
+        }
+        .toc-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.95em; }
+        .toc-item:hover { background: rgba(0,123,255,0.1); padding-left: 20px; }
+        .toc-item.active { background: var(--primary-color); color: white; border-radius: 4px; font-weight: bold; }
+
+        /* MAIN AREA */
+        .main-area { flex: 1; display: flex; flex-direction: column; height: 100%; position: relative; }
+        
+        /* TOOLBAR */
+        .toolbar {
+            padding: 10px 20px;
+            background: var(--bg-color);
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .tool-group { display: flex; gap: 10px; align-items: center; }
+        
+        .btn-icon { background: none; border: 1px solid #ccc; border-radius: 4px; padding: 5px 10px; cursor: pointer; color: var(--text-color); display: flex; align-items: center; gap: 5px; }
+        .btn-icon:hover { background: rgba(0,0,0,0.1); }
+        .btn-ai-trigger { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; font-weight: bold; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+
+        /* CONTENT VIEWER */
+        .content-viewer {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            line-height: 1.6;
+        }
+
+        /* LESSON STYLING */
+        .lesson-header { text-align: center; margin-bottom: 30px; border-bottom: 3px double var(--primary-color); padding-bottom: 15px; }
+        .lesson-header h1 { color: var(--primary-color); margin: 0; text-transform: uppercase; font-size: 1.8em; }
+        
+        section { margin-bottom: 40px; }
+        h3 { color: #d35400; border-left: 5px solid #d35400; padding-left: 15px; margin-top: 30px; font-size: 1.4em; }
+        
+        .readable { margin-bottom: 15px; cursor: pointer; padding: 5px; border-radius: 4px; text-align: justify; }
+        .readable:hover { background: rgba(0,123,255,0.05); }
+        .reading-active { background: #fff3cd !important; color: #000 !important; }
+
+        /* BOXES */
+        .box { padding: 20px; margin: 20px 0; border-radius: 8px; position: relative; }
+        .box-info { background: #e3f2fd; border-left: 5px solid #2196f3; }
+        .box-summary { background: #e8f5e9; border: 2px solid #4caf50; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .box-activity { background: #fff3e0; border: 1px dashed #ff9800; }
+        
+        [data-theme="dark"] .box-info { background: #0d47a1; border-color: #64b5f6; }
+        [data-theme="dark"] .box-summary { background: #1b5e20; border-color: #81c784; }
+        [data-theme="dark"] .box-activity { background: #e65100; border-color: #ffb74d; }
+
+        .box-summary h3 { margin-top: 0; border: none; padding-left: 0; color: #2e7d32; text-decoration: underline; text-align: center; text-transform: uppercase; }
+        .box-summary ul { padding-left: 20px; list-style-type: square; }
+        .box-summary li { margin-bottom: 8px; font-weight: 500; }
+
+        /* INFOGRAPHIC SVG CONTAINER */
+        .infographic { text-align: center; margin: 25px 0; }
+        .infographic svg { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); background: white; }
+
+        /* QUIZ SECTION */
+        .quiz-container { margin-top: 60px; border-top: 4px solid #ccc; padding-top: 30px; background: rgba(0,0,0,0.01); border-radius: 10px; }
+        .student-info-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; background: var(--bg-color); padding: 20px; border-radius: 8px; border: 1px solid var(--primary-color); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .quiz-locked { opacity: 0.4; pointer-events: none; position: relative; filter: grayscale(1); transition: all 0.5s; }
+        .lock-message { color: var(--danger-color); font-weight: bold; text-align: center; margin-bottom: 15px; padding: 10px; background: #ffebee; border-radius: 4px; border: 1px solid #ffcdd2; animation: pulse 2s infinite; }
+        
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .quiz-question { background: rgba(0,0,0,0.03); padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--secondary-color); }
+        .quiz-options label { display: block; margin: 8px 0; cursor: pointer; padding: 10px; border-radius: 4px; transition: background 0.2s; border: 1px solid transparent; }
+        .quiz-options label:hover { background: rgba(0,0,0,0.05); border-color: #ccc; }
+        .quiz-options input { margin-right: 10px; }
+        
+        .explanation { display: none; margin-top: 15px; padding: 10px; background: #e8f5e9; border-radius: 4px; color: #2e7d32; font-style: italic; border-left: 3px solid #2e7d32; }
+        
+        .btn-submit { background: var(--primary-color); color: white; border: none; padding: 15px 30px; font-size: 1.2em; border-radius: 50px; cursor: pointer; width: 100%; margin-top: 20px; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 8px rgba(0,0,0,0.25); }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        
+        /* AI POPUP */
+        #ai-popup {
+            position: fixed; bottom: 80px; right: 20px; width: 350px;
+            background: var(--bg-color); border: 2px solid var(--primary-color);
+            border-radius: 12px; padding: 20px; display: none; z-index: 2000;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        /* HISTORY TABLE */
+        .history-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .history-table th, .history-table td { border: 1px solid #ccc; padding: 12px; text-align: left; }
+        .history-table th { background: var(--primary-color); color: white; }
+        .history-table tr:nth-child(even) { background-color: rgba(0,0,0,0.02); }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2>TIN HỌC 6</h2>
+            <p>Kết nối tri thức với cuộc sống</p>
+        </div>
+        <div class="sidebar-content">
+            <ul class="toc-list" id="toc-list">
+                <!-- JS sẽ render mục lục tại đây -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+            <div class="tool-group">
+                <button class="btn-icon" onclick="toggleSidebar()">☰ Menu</button>
+                <button class="btn-icon" onclick="toggleTheme()">🌓 Sáng/Tối</button>
+                <button class="btn-icon btn-ai-trigger" onclick="toggleAIPopup()">🤖 AI Trợ Giảng</button>
+            </div>
+            <div class="tool-group">
+                <label>Cỡ chữ:</label>
+                <button class="btn-icon" onclick="adjustFont(1)">A+</button>
+                <button class="btn-icon" onclick="adjustFont(-1)">A-</button>
+                <input type="color" id="colorPicker" onchange="changeTextColor(this.value)" value="#333333" title="Màu chữ">
+            </div>
+        </div>
+
+        <!-- CONTENT VIEWER -->
+        <div class="content-viewer" id="content-viewer">
+            <div style="text-align: center; margin-top: 80px;">
+                <h1 style="color:var(--primary-color); font-size: 2.5em;">SÁCH GIÁO KHOA TIN HỌC 6</h1>
+                <h2 style="color:var(--secondary-color);">SỐ HÓA THÔNG MINH</h2>
+                <div style="margin: 40px auto; width: 200px; height: 200px; background: url('https://cdn-icons-png.flaticon.com/512/2991/2991148.png') no-repeat center/contain;"></div>
+                <p><em>Chọn bài học từ danh sách bên trái để bắt đầu.</em></p>
+                <div style="display: flex; justify-content: center; gap: 20px; margin-top: 30px;">
+                    <div class="box-info" style="width: 200px; padding: 10px;">🎧 Tích hợp TTS</div>
+                    <div class="box-summary" style="width: 200px; padding: 10px;">📝 Trắc nghiệm IQ</div>
+                    <div class="box-activity" style="width: 200px; padding: 10px;">🤖 AI Hỗ trợ</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AI POPUP -->
+<div id="ai-popup">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:10px;">
+        <strong style="font-size: 1.1em; color: var(--primary-color);">🤖 Trợ lý AI (Giả lập & Online)</strong>
+        <span onclick="toggleAIPopup()" style="cursor:pointer; font-size: 1.5em; color: #999;">&times;</span>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <input type="text" id="ai-input" placeholder="Nhập từ khóa hoặc bôi đen văn bản..." style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+        <button onclick="manualAIQuery()" style="width: 100%; margin-top: 8px; padding: 8px; background: var(--secondary-color); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">🔍 Giải thích ngay</button>
+    </div>
+    <div id="ai-content" style="max-height: 200px; overflow-y: auto; font-size: 0.95em; margin-bottom: 15px; background: rgba(0,0,0,0.03); padding: 12px; border-radius: 6px; min-height: 60px; border-left: 3px solid var(--warning-color);">
+        <em>Hãy bôi đen từ khóa trong bài hoặc nhập vào ô trên để AI giải thích.</em>
+    </div>
+    <div style="display: flex; gap: 10px;">
+        <button onclick="askOnline('gpt')" style="flex:1; background:#10a37f; color:white; border:none; padding:10px; border-radius:6px; cursor:pointer; font-weight: bold;">ChatGPT</button>
+        <button onclick="askOnline('gemini')" style="flex:1; background:#4285f4; color:white; border:none; padding:10px; border-radius:6px; cursor:pointer; font-weight: bold;">Gemini</button>
+    </div>
+</div>
+
+<script>
+    // --- DỮ LIỆU SÁCH GIÁO KHOA (NGUYÊN BẢN TỪ PDF) ---
+    const bookData = [
+        {
+            topic: "CHỦ ĐỀ 1: MÁY TÍNH VÀ CỘNG ĐỒNG",
+            lessons: [
+                {
+                    id: 1, title: "Bài 1: Thông tin và dữ liệu",
+                    content: `
+                        <section>
+                            <h3>1. THÔNG TIN VÀ DỮ LIỆU</h3>
+                            <div class="box box-activity"><p><strong>Hoạt động 1: Thấy gì? Biết gì?</strong><br>“Trên đường từ nhà đến trường, Minh phải đi qua nhiều ngã tư đông đúc. Để đi qua các ngã tư này, Minh phải chú ý quan sát các đèn giao thông. Khi thấy đèn có màu xanh, đợi các xe bên chiều đèn đỏ dừng lại hẳn, Minh biết có thể qua đường an toàn và quyết định nhanh chóng qua đường trước khi đèn chuyển sang màu đỏ.”<br><em>Em hãy đọc đoạn văn trên và cho biết: Bạn Minh đã thấy những gì và biết được điều gì để quyết định nhanh chóng qua đường?</em></p></div>
+                            <p class="readable">Trong đoạn văn ở Hoạt động 1, bạn Minh đã thấy đèn giao thông đổi sang màu xanh và các xe chiều đèn đỏ đã dừng lại. Nhờ đó bạn biết có thể qua đường an toàn. Những gì bạn Minh thấy là <strong>dữ liệu</strong>, điều bạn biết là <strong>thông tin</strong>. Cây đèn đường khi đó được gọi là <strong>vật mang tin</strong>.</p>
+                            <p class="readable">Ta xét một ví dụ khác. Bạn An nghe thấy lời cô phát thanh viên mục dự báo thời tiết trên ti vi. Đó là dữ liệu xuất hiện dưới dạng con số, văn bản, hình ảnh và âm thanh. An biết rằng hôm nay trời nắng. Điều bạn biết là thông tin.</p>
+                            <p class="readable">Những hiểu biết của chúng ta đều có được từ sự lắng nghe, quan sát và trải nghiệm. Vì vậy, thông tin có nguồn gốc từ dữ liệu.</p>
+                        </section>
+                        <section>
+                            <h3>2. TẦM QUAN TRỌNG CỦA THÔNG TIN</h3>
+                            <p class="readable">Bài học lịch sử về Chiến dịch Điện Biên Phủ có nhiều thông tin về địa điểm, thời gian, diễn biến trận đánh,... qua đó em biết được tinh thần dũng cảm của quân và dân ta. Vì vậy, thông tin đem lại hiểu biết cho con người.</p>
+                            <p class="readable">Chuẩn bị đi sang nhà bạn Minh để học nhóm, An nghe mẹ nói: “Trời sắp mưa đấy nhé”. Thông tin đó làm cho An quay vào nhà cầm theo chiếc ô. Như vậy, ta thấy thông tin có khả năng làm thay đổi hành động của con người.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li><strong>Thông tin</strong> là những hiểu biết của con người về thế giới xung quanh và về chính bản thân mình.</li>
+                            <li><strong>Dữ liệu</strong> là những gì con người tiếp nhận để có được thông tin. Dữ liệu được thể hiện dưới dạng những con số, văn bản, hình ảnh, kí hiệu,...</li>
+                            <li><strong>Vật mang tin</strong> là phương tiện được dùng để lưu trữ và truyền tải thông tin, ví dụ như giấy viết, đĩa CD, thẻ nhớ,...</li>
+                            <li>Thông tin đem lại hiểu biết cho con người. Mọi hoạt động của con người đều cần đến thông tin.</li>
+                            <li>Thông tin đúng giúp con người đưa ra những lựa chọn tốt, giúp cho hoạt động của con người đạt hiệu quả.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Thông tin là gì?", opts: ["Các con số, hình ảnh", "Hiểu biết của con người về thế giới", "Vật chứa dữ liệu", "Máy tính"], a: 1, exp: "Thông tin là sự hiểu biết (SGK trang 6)." },
+                        { q: "Vật nào sau đây là vật mang tin?", opts: ["Tiếng chim hót", "Tấm bảng đen", "Mùi hoa", "Ánh sáng"], a: 1, exp: "Tấm bảng đen dùng để lưu trữ chữ viết (dữ liệu)." },
+                        { q: "Dữ liệu được thể hiện dưới dạng nào?", opts: ["Chỉ văn bản", "Chỉ con số", "Con số, văn bản, hình ảnh, kí hiệu...", "Chỉ âm thanh"], a: 2, exp: "Dữ liệu đa dạng: số, chữ, ảnh, âm thanh..." }
+                    ]
+                },
+                {
+                    id: 2, title: "Bài 2: Xử lí thông tin",
+                    content: `
+                        <section>
+                            <h3>1. XỬ LÍ THÔNG TIN</h3>
+                            <p class="readable">Xử lí thông tin gồm bốn hoạt động thành phần, còn được gọi là các bước xử lí thông tin cơ bản:</p>
+                            <ul class="readable">
+                                <li><strong>Thu nhận thông tin:</strong> Nhờ các giác quan, con người nhận được thông tin của thế giới bên ngoài như âm thanh, hình ảnh, màu sắc...</li>
+                                <li><strong>Lưu trữ thông tin:</strong> Sau khi nhận được thông tin, bộ não ghi nhớ lại. Thông tin không chỉ được nhớ trong não mà còn được con người lưu trữ bằng cách ghi chép.</li>
+                                <li><strong>Biến đổi thông tin:</strong> Bộ não liên kết các thông tin đã có, so sánh, phân tích, thống kê, suy luận... để đưa ra kết luận, quyết định. Đó là quá trình biến đổi thông tin ban đầu thành thông tin mới.</li>
+                                <li><strong>Truyền thông tin:</strong> Thông tin được truyền đến các bộ phận cơ thể chuyển hoá thành hành vi hoặc được chia sẻ với người khác.</li>
+                            </ul>
+                        </section>
+                        <section>
+                            <h3>2. XỬ LÍ THÔNG TIN TRONG MÁY TÍNH</h3>
+                            <p class="readable">Máy tính là công cụ hiệu quả để thu nhận, lưu trữ, xử lí và truyền thông tin. Máy tính có đủ thành phần để thực hiện các thao tác này:</p>
+                            <ul class="readable">
+                                <li><strong>Thiết bị vào:</strong> Thu nhận thông tin (bàn phím, chuột, máy quét...).</li>
+                                <li><strong>Bộ nhớ:</strong> Lưu trữ thông tin (đĩa quang, đĩa từ, thẻ nhớ...).</li>
+                                <li><strong>Bộ xử lí:</strong> Biến đổi thông tin bằng cách thực hiện chương trình máy tính.</li>
+                                <li><strong>Thiết bị ra:</strong> Truyền hoặc chia sẻ thông tin (màn hình, máy in...).</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Các bước cơ bản trong xử lí thông tin bao gồm: <strong>Thu nhận, Lưu trữ, Biến đổi (Xử lí), Truyền thông tin</strong>.</li>
+                            <li>Máy tính có đủ bốn thành phần thực hiện các bước xử lí thông tin: Thiết bị vào, Bộ nhớ, Bộ xử lí, Thiết bị ra.</li>
+                            <li>Máy tính là thiết bị hỗ trợ con người xử lí thông tin một cách hiệu quả do nó có thể thực hiện nhanh, chính xác, bền bỉ.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Quá trình xử lí thông tin gồm mấy bước?", opts: ["3 bước", "4 bước", "5 bước", "2 bước"], a: 1, exp: "4 bước: Thu nhận, Lưu trữ, Xử lí, Truyền." },
+                        { q: "Bộ phận nào của máy tính thực hiện biến đổi thông tin?", opts: ["Thiết bị vào", "Bộ nhớ", "Bộ xử lí (CPU)", "Thiết bị ra"], a: 2, exp: "Bộ xử lí là nơi tính toán, xử lí dữ liệu." }
+                    ]
+                },
+                {
+                    id: 3, title: "Bài 3: Thông tin trong máy tính",
+                    content: `
+                        <section>
+                            <h3>1. BIỂU DIỄN THÔNG TIN TRONG MÁY TÍNH</h3>
+                            <p class="readable">Máy tính không hiểu tiếng người. Máy tính chỉ hiểu hai kí hiệu là <strong>0</strong> và <strong>1</strong>. Mỗi dãy các kí hiệu 0 và 1 như vậy được gọi là <strong>dãy bit</strong>.</p>
+                            <p class="readable"><strong>Biểu diễn số:</strong> Số được chuyển thành dãy bit. Ví dụ số 3 được mã hóa thành 011.</p>
+                            <p class="readable"><strong>Biểu diễn văn bản:</strong> Các kí tự (chữ cái, chữ số, dấu câu...) được chuyển thành dãy bit.</p>
+                            <p class="readable"><strong>Biểu diễn hình ảnh:</strong> Hình ảnh kĩ thuật số được tạo thành từ các điểm ảnh (pixel). Mỗi pixel được biểu thị bằng bit.</p>
+                            <p class="readable"><strong>Biểu diễn âm thanh:</strong> Âm thanh cũng được chuyển đổi thành dãy bit để máy tính xử lí.</p>
+                        </section>
+                        <section>
+                            <h3>2. ĐƠN VỊ ĐO THÔNG TIN</h3>
+                            <p class="readable"><strong>Bit</strong> là đơn vị nhỏ nhất trong lưu trữ thông tin. Đơn vị cơ bản là <strong>Byte</strong> (B). 1 Byte = 8 bit.</p>
+                            <p class="readable">Các đơn vị lớn hơn: Kilobyte (KB), Megabyte (MB), Gigabyte (GB), Terabyte (TB).</p>
+                            <table border="1" style="width:100%; border-collapse: collapse; text-align: center;">
+                                <tr style="background:#ddd"><th>Đơn vị</th><th>Kí hiệu</th><th>Giá trị</th></tr>
+                                <tr><td>byte</td><td>B</td><td>8 bit</td></tr>
+                                <tr><td>kilobyte</td><td>KB</td><td>1024 B</td></tr>
+                                <tr><td>megabyte</td><td>MB</td><td>1024 KB</td></tr>
+                                <tr><td>gigabyte</td><td>GB</td><td>1024 MB</td></tr>
+                                <tr><td>terabyte</td><td>TB</td><td>1024 GB</td></tr>
+                            </table>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Thông tin được biểu diễn trong máy tính bằng <strong>dãy các bit</strong>. Mỗi bit là một kí hiệu 0 hoặc 1.</li>
+                            <li>Bit là đơn vị đo thông tin nhỏ nhất trong máy tính.</li>
+                            <li>Một số đơn vị đo dung lượng thông tin lớn hơn: Byte, KB, MB, GB, TB. Quy ước: 1 Byte = 8 bit.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Bit là gì?", opts: ["Số 2", "Đơn vị nhỏ nhất lưu trữ thông tin (0 hoặc 1)", "Một loại máy tính", "Chữ cái A"], a: 1, exp: "Bit chỉ nhận giá trị 0 hoặc 1." },
+                        { q: "1 Byte bằng bao nhiêu Bit?", opts: ["2", "8", "10", "100"], a: 1, exp: "Quy ước 1 Byte = 8 Bit." },
+                        { q: "1 Kilobyte (KB) bằng bao nhiêu Byte?", opts: ["1000", "1024", "100", "8"], a: 1, exp: "Theo quy ước tin học: 1 KB = 1024 B." }
+                    ]
+                }
+            ]
+        },
+        {
+            topic: "CHỦ ĐỀ 2: MẠNG MÁY TÍNH VÀ INTERNET",
+            lessons: [
+                {
+                    id: 4, title: "Bài 4: Mạng máy tính",
+                    content: `
+                        <section>
+                            <h3>1. MẠNG MÁY TÍNH LÀ GÌ?</h3>
+                            <p class="readable">Giống như mạng giao thông, các máy tính cũng được kết nối với nhau để tạo thành mạng máy tính. Chỉ cần hai máy tính kết nối với nhau là có một mạng máy tính.</p>
+                            <p class="readable">Người sử dụng mạng có thể trao đổi dữ liệu với nhau. Ví dụ: gửi tệp ảnh từ máy này sang máy khác. Các thiết bị trên mạng có thể được chia sẻ (ví dụ dùng chung máy in).</p>
+                        </section>
+                        <section>
+                            <h3>2. CÁC THÀNH PHẦN CỦA MẠNG MÁY TÍNH</h3>
+                            <ul class="readable">
+                                <li><strong>Các thiết bị đầu cuối:</strong> Máy tính để bàn, máy tính xách tay, điện thoại, máy in, máy quét...</li>
+                                <li><strong>Các thiết bị kết nối:</strong> Đường truyền (dây dẫn, sóng wifi), Bộ chia (Hub), Bộ chuyển mạch (Switch), Bộ định tuyến (Router)...</li>
+                                <li><strong>Phần mềm mạng:</strong> Ứng dụng truyền thông và phần mềm điều khiển truyền dữ liệu.</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Hai hay nhiều máy tính và các thiết bị được kết nối để truyền thông tin cho nhau tạo thành một <strong>mạng máy tính</strong>.</li>
+                            <li>Lợi ích của mạng máy tính: Người sử dụng có thể liên lạc với nhau để trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.</li>
+                            <li>Các thành phần chính: Thiết bị đầu cuối, Thiết bị kết nối, Phần mềm mạng.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Mạng máy tính là gì?", opts: ["Một máy tính đơn lẻ", "Tập hợp các máy tính kết nối với nhau", "Các dây diện", "Mạng lưới điện"], a: 1, exp: "Mạng là sự kết nối của nhiều máy tính." },
+                        { q: "Thiết bị nào là thiết bị đầu cuối?", opts: ["Router", "Dây cáp", "Máy tính", "Switch"], a: 2, exp: "Máy tính, điện thoại, máy in là thiết bị đầu cuối." }
+                    ]
+                },
+                {
+                    id: 5, title: "Bài 5: Internet",
+                    content: `
+                        <section>
+                            <h3>1. INTERNET</h3>
+                            <p class="readable">Internet là một mạng toàn cầu được tạo ra để liên kết những mạng máy tính. Muốn truy cập Internet, máy tính cần đăng kí với nhà cung cấp dịch vụ Internet (ISP).</p>
+                            <p class="readable">Người sử dụng truy cập Internet để tìm kiếm, chia sẻ và trao đổi thông tin. Các dịch vụ phổ biến: WWW, tìm kiếm, thư điện tử, mạng xã hội...</p>
+                        </section>
+                        <section>
+                            <h3>2. ĐẶC ĐIỂM CỦA INTERNET</h3>
+                            <ul class="readable">
+                                <li><strong>Tính toàn cầu:</strong> Phủ khắp thế giới.</li>
+                                <li><strong>Tính tương tác:</strong> Người dùng có thể tức thời nhận và gửi thông tin.</li>
+                                <li><strong>Tính dễ tiếp cận:</strong> Có thể tìm kiếm, chia sẻ thông tin mọi lúc, mọi nơi.</li>
+                                <li><strong>Tính không chủ sở hữu:</strong> Internet không thuộc sở hữu của bất kì cá nhân hay tổ chức nào.</li>
+                            </ul>
+                        </section>
+                        <section>
+                            <h3>3. MỘT SỐ LỢI ÍCH CỦA INTERNET</h3>
+                            <p class="readable">Trao đổi thông tin nhanh chóng, học tập và làm việc trực tuyến, cung cấp nguồn tài liệu phong phú, giải trí (nghe nhạc, xem phim)...</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Internet là mạng liên kết các mạng máy tính trên khắp thế giới.</li>
+                            <li>Đặc điểm chính: Tính toàn cầu, tính tương tác, tính dễ tiếp cận, tính không chủ sở hữu.</li>
+                            <li>Lợi ích: Trao đổi thông tin, học tập, giải trí, kinh doanh, kết nối con người.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Ai là chủ sở hữu của Internet?", opts: ["Google", "Việt Nam", "Không ai cả", "Mỹ"], a: 2, exp: "Internet có tính không chủ sở hữu." },
+                        { q: "ISP là gì?", opts: ["Nhà cung cấp dịch vụ Internet", "Một phần mềm", "Một loại máy tính", "Trình duyệt web"], a: 0, exp: "Internet Service Provider." }
+                    ]
+                }
+            ]
+        },
+        {
+            topic: "CHỦ ĐỀ 3: TỔ CHỨC LƯU TRỮ, TÌM KIẾM...",
+            lessons: [
+                {
+                    id: 6, title: "Bài 6: Mạng thông tin toàn cầu",
+                    content: `
+                        <section>
+                            <h3>1. TỔ CHỨC THÔNG TIN TRÊN INTERNET</h3>
+                            <p class="readable"><strong>Trang siêu văn bản:</strong> Là trang văn bản đặc biệt, tích hợp nhiều dạng dữ liệu (văn bản, ảnh, âm thanh...) và các liên kết.</p>
+                            <p class="readable"><strong>Website:</strong> Là tập hợp các trang web liên quan và được truy cập thông qua một địa chỉ. <strong>Trang chủ</strong> là trang được mở ra đầu tiên.</p>
+                            <p class="readable"><strong>WWW (World Wide Web):</strong> Là mạng thông tin toàn cầu, hệ thống các website trên Internet.</p>
+                        </section>
+                        <section>
+                            <h3>2. TRÌNH DUYỆT WEB</h3>
+                            <p class="readable">Là phần mềm ứng dụng giúp người dùng truy cập và xem nội dung các trang web. Ví dụ: Google Chrome, Cốc Cốc, Firefox, Edge...</p>
+                            <p class="readable">Người dùng nhập địa chỉ trang web vào thanh địa chỉ của trình duyệt để truy cập.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Thông tin trên Internet được tạo nên từ nhiều trang web kết nối với nhau bởi các liên kết. Mỗi trang web có địa chỉ truy cập riêng.</li>
+                            <li>Website là một tập hợp các trang web liên quan được truy cập thông qua một địa chỉ. Địa chỉ của trang chủ là địa chỉ của website.</li>
+                            <li>World Wide Web (WWW) là mạng thông tin toàn cầu, liên kết các website trên Internet.</li>
+                            <li>Trình duyệt là phần mềm giúp người dùng truy cập các trang web trên Internet.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "WWW viết tắt của từ gì?", opts: ["World Wide Web", "Web Wide World", "World Web Wide", "Wide Web World"], a: 0, exp: "World Wide Web: Mạng lưới toàn cầu." },
+                        { q: "Phần mềm nào là trình duyệt web?", opts: ["Word", "Chrome", "Excel", "Paint"], a: 1, exp: "Chrome, Cốc Cốc... là trình duyệt." }
+                    ]
+                },
+                {
+                    id: 7, title: "Bài 7: Tìm kiếm thông tin trên Internet",
+                    content: `
+                        <section>
+                            <h3>1. TÌM KIẾM THÔNG TIN TRÊN INTERNET</h3>
+                            <p class="readable"><strong>Máy tìm kiếm (Search Engine):</strong> Là hệ thống phần mềm giúp người dùng tìm kiếm thông tin trên Internet. Ví dụ: Google, Bing, Yahoo...</p>
+                            <p class="readable"><strong>Từ khóa (Keyword):</strong> Là từ hoặc cụm từ liên quan đến nội dung cần tìm do người dùng cung cấp.</p>
+                            <p class="readable">Kết quả tìm kiếm là danh sách các liên kết trỏ đến các trang web chứa từ khóa.</p>
+                            <p class="readable"><em>Mẹo:</em> Đặt từ khóa trong dấu ngoặc kép " " để tìm chính xác cụm từ đó.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Máy tìm kiếm là một website đặc biệt, giúp người sử dụng tìm kiếm thông tin trên Internet một cách nhanh chóng, hiệu quả thông qua các từ khoá.</li>
+                            <li>Kết quả tìm kiếm là danh sách các liên kết. Các liên kết có thể là văn bản, hình ảnh hoặc video.</li>
+                            <li>Từ khoá tìm kiếm rất quan trọng. Lựa chọn từ khoá phù hợp sẽ giúp tìm kiếm thông tin nhanh và chính xác.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Máy tìm kiếm phổ biến nhất hiện nay là gì?", opts: ["Google", "Word", "Zalo", "Facebook"], a: 0, exp: "Google Search là máy tìm kiếm phổ biến." },
+                        { q: "Để tìm chính xác cụm từ, ta dùng dấu gì?", opts: ["( )", "[ ]", "\" \"", "{ }"], a: 2, exp: "Dấu ngoặc kép dùng để tìm chính xác." }
+                    ]
+                },
+                {
+                    id: 8, title: "Bài 8: Thư điện tử",
+                    content: `
+                        <section>
+                            <h3>1. THƯ ĐIỆN TỬ. TÀI KHOẢN THƯ ĐIỆN TỬ</h3>
+                            <p class="readable"><strong>Thư điện tử (email):</strong> Là thư được gửi và nhận bằng phương tiện điện tử trên mạng máy tính.</p>
+                            <p class="readable"><strong>Địa chỉ thư điện tử:</strong> Có dạng <code>&lt;tên đăng nhập&gt;@&lt;địa chỉ máy chủ thư điện tử&gt;</code>. Ví dụ: <em>hocsinh@gmail.com</em>.</p>
+                            <p class="readable"><strong>Dịch vụ thư điện tử:</strong> Cung cấp chức năng soạn, gửi, nhận, chuyển tiếp, lưu trữ thư. Ví dụ: Gmail, Yahoo Mail.</p>
+                        </section>
+                        <section>
+                            <h3>2. ƯU VÀ NHƯỢC ĐIỂM</h3>
+                            <ul class="readable">
+                                <li><strong>Ưu điểm:</strong> Nhanh, kịp thời, gửi cùng lúc cho nhiều người, chi phí thấp, gửi kèm được tệp tin (ảnh, văn bản...).</li>
+                                <li><strong>Nhược điểm:</strong> Phải có thiết bị kết nối mạng, nguy cơ nhiễm virus, thư rác, lừa đảo.</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Thư điện tử là thư được gửi và nhận bằng phương tiện điện tử.</li>
+                            <li>Khi đăng kí tài khoản thư điện tử, người sử dụng có một hộp thư điện tử cùng địa chỉ thư và mật khẩu.</li>
+                            <li>Địa chỉ thư điện tử có dạng: &lt;tên đăng nhập&gt;@&lt;địa chỉ máy chủ thư điện tử&gt;.</li>
+                            <li>Ưu điểm: chi phí thấp, tiết kiệm thời gian, thuận tiện...</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Đâu là một địa chỉ email đúng?", opts: ["nguyenvanan.gmail.com", "nguyenvanan@gmail.com", "nguyenvanan@gmail", "@gmail.com"], a: 1, exp: "Cấu trúc đúng: tên@nhà_cung_cấp." },
+                        { q: "Lợi ích của thư điện tử?", opts: ["Gửi thư giấy", "Gửi nhanh, chi phí thấp", "Không cần mạng", "Chỉ gửi được chữ"], a: 1, exp: "Tốc độ nhanh và chi phí thấp là ưu điểm lớn." }
+                    ]
+                }
+            ]
+        },
+        {
+            topic: "CHỦ ĐỀ 4: ĐẠO ĐỨC, PHÁP LUẬT VÀ VĂN HÓA SỐ",
+            lessons: [
+                {
+                    id: 9, title: "Bài 9: An toàn thông tin trên Internet",
+                    content: `
+                        <section>
+                            <h3>1. TÁC HẠI VÀ NGUY CƠ KHI SỬ DỤNG INTERNET</h3>
+                            <ul class="readable">
+                                <li>Thông tin cá nhân bị lộ hoặc bị đánh cắp.</li>
+                                <li>Máy tính bị nhiễm virus hay mã độc.</li>
+                                <li>Bị lừa đảo, dụ dỗ, đe dọa, bắt nạt trên mạng.</li>
+                                <li>Tiếp nhận thông tin không chính xác.</li>
+                                <li>Nghiện Internet, nghiện trò chơi trên mạng.</li>
+                            </ul>
+                        </section>
+                        <section>
+                            <h3>2. QUY TẮC AN TOÀN (5K)</h3>
+                            <ul class="readable">
+                                <li><strong>Giữ an toàn:</strong> Bảo mật thông tin cá nhân, mật khẩu.</li>
+                                <li><strong>Không gặp gỡ:</strong> Không gặp người lạ quen qua mạng.</li>
+                                <li><strong>Đừng chấp nhận:</strong> Không mở thư lạ, tệp lạ.</li>
+                                <li><strong>Kiểm tra độ tin cậy:</strong> Kiểm tra nguồn thông tin.</li>
+                                <li><strong>Hãy nói ra:</strong> Chia sẻ với người lớn khi gặp rắc rối.</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Cần nhận biết các nguy cơ trên Internet: Virus, lừa đảo, tin giả, bắt nạt mạng.</li>
+                            <li>Tuân thủ 5 quy tắc an toàn: Giữ an toàn, Không gặp gỡ, Đừng chấp nhận, Kiểm tra, Hãy nói ra.</li>
+                            <li>Bảo vệ thông tin cá nhân và tài khoản là trách nhiệm của mỗi người.</li>
+                            <li>Không chia sẻ thông tin cá nhân và những thông tin chưa được kiểm chứng.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Quy tắc 'Không gặp gỡ' nghĩa là gì?", opts: ["Không gặp bạn bè", "Không gặp người lạ quen qua mạng một mình", "Không đi học", "Không ra khỏi nhà"], a: 1, exp: "Tránh nguy hiểm từ kẻ xấu trên mạng." },
+                        { q: "Khi bị bắt nạt trên mạng, em nên làm gì?", opts: ["Im lặng chịu đựng", "Nói với bố mẹ, thầy cô", "Chửi lại", "Xóa tài khoản"], a: 1, exp: "Hãy chia sẻ (Hãy nói ra) để được giúp đỡ." }
+                    ]
+                }
+            ]
+        },
+        {
+            topic: "CHỦ ĐỀ 5: ỨNG DỤNG TIN HỌC",
+            lessons: [
+                {
+                    id: 10, title: "Bài 10: Sơ đồ tư duy",
+                    content: `
+                        <section>
+                            <h3>1. SƠ ĐỒ TƯ DUY</h3>
+                            <p class="readable">Sơ đồ tư duy là phương pháp ghi nhớ, sắp xếp và lưu trữ thông tin. Thông tin được chia thành các chủ đề chính, chủ đề nhánh có mối quan hệ, liên kết với nhau.</p>
+                            <p class="readable">Sơ đồ tư duy dùng các <strong>từ khóa, hình ảnh</strong> và các <strong>đường nối</strong> để biểu diễn thông tin.</p>
+                        </section>
+                        <section>
+                            <h3>2. CÁCH TẠO SƠ ĐỒ TƯ DUY</h3>
+                            <ul class="readable">
+                                <li>Viết <strong>chủ đề chính</strong> ở giữa.</li>
+                                <li>Từ chủ đề chính, vẽ các <strong>chủ đề nhánh</strong>.</li>
+                                <li>Phát triển thông tin chi tiết, sử dụng từ khóa, hình ảnh.</li>
+                                <li>Có thể vẽ thủ công trên giấy hoặc dùng phần mềm máy tính (như MindMaple, iMindMap...).</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Sơ đồ tư duy là phương pháp trình bày thông tin một cách trực quan bằng cách sử dụng văn bản, hình ảnh và các đường nối.</li>
+                            <li>Sơ đồ tư duy tận dụng tối đa khả năng ghi nhận hình ảnh của bộ não, giúp chúng ta dễ dàng ghi nhớ chi tiết, tổng hợp hay phân tích vấn đề.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Sơ đồ tư duy giúp ích gì?", opts: ["Ghi nhớ tốt hơn", "Chơi game", "Nghe nhạc", "Xem phim"], a: 0, exp: "Giúp ghi nhớ, tổng hợp và phân tích vấn đề." },
+                        { q: "Thành phần chính của sơ đồ tư duy là gì?", opts: ["Chỉ có văn bản", "Chủ đề chính, nhánh, từ khóa, hình ảnh", "Các con số", "Video"], a: 1, exp: "Kết hợp từ khóa, hình ảnh và đường nối." }
+                    ]
+                },
+                {
+                    id: 11, title: "Bài 11: Định dạng văn bản",
+                    content: `
+                        <section>
+                            <h3>1. PHẦN MỀM SOẠN THẢO VĂN BẢN</h3>
+                            <p class="readable">Có chức năng tạo, định dạng, biên tập, lưu trữ và in văn bản. Ví dụ: Microsoft Word.</p>
+                        </section>
+                        <section>
+                            <h3>2. ĐỊNH DẠNG VĂN BẢN</h3>
+                            <p class="readable"><strong>Định dạng đoạn:</strong> Căn lề (trái, phải, giữa, đều), thụt lề, khoảng cách dòng. Các lệnh nằm trong thẻ Home, nhóm Paragraph.</p>
+                            <p class="readable"><strong>Định dạng trang:</strong> Chọn hướng trang (đứng/ngang), đặt lề trang (trái, phải, trên, dưới), khổ giấy. Các lệnh nằm trong thẻ Page Layout.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Phần mềm soạn thảo văn bản có các chức năng cơ bản: tạo, định dạng, biên tập, lưu trữ và in văn bản.</li>
+                            <li>Định dạng văn bản gồm: định dạng kí tự, định dạng đoạn và định dạng trang.</li>
+                            <li>Việc định dạng giúp văn bản được trình bày đẹp, rõ ràng, dễ đọc và nhấn mạnh được những phần quan trọng.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Lệnh căn giữa nằm ở nhóm nào?", opts: ["Font", "Paragraph", "Editing", "Clipboard"], a: 1, exp: "Nhóm Paragraph chứa các lệnh định dạng đoạn." },
+                        { q: "Hướng trang 'Portrait' nghĩa là gì?", opts: ["Trang ngang", "Trang đứng", "Trang chéo", "Trang vuông"], a: 1, exp: "Portrait là hướng giấy đứng." }
+                    ]
+                },
+                {
+                    id: 12, title: "Bài 12: Trình bày thông tin ở dạng bảng",
+                    content: `
+                        <section>
+                            <h3>1. TRÌNH BÀY THÔNG TIN Ở DẠNG BẢNG</h3>
+                            <p class="readable">Bảng (Table) giúp trình bày thông tin cô đọng, dễ tìm kiếm, so sánh và tổng hợp. Bảng gồm các <strong>cột (column)</strong> và <strong>hàng (row)</strong>. Giao của cột và hàng là <strong>ô (cell)</strong>.</p>
+                        </section>
+                        <section>
+                            <h3>2. TẠO VÀ CHỈNH SỬA BẢNG</h3>
+                            <p class="readable"><strong>Tạo bảng:</strong> Thẻ Insert > Table > Chọn số hàng, số cột.</p>
+                            <p class="readable"><strong>Chỉnh sửa:</strong> Thêm/xóa hàng, cột; gộp ô (Merge Cells), tách ô (Split Cells); thay đổi kích thước.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Sử dụng bảng để trình bày thông tin một cách cô đọng, dễ so sánh và tổng hợp.</li>
+                            <li>Các lệnh tạo bảng nằm trong thẻ Insert.</li>
+                            <li>Các lệnh chỉnh sửa bảng (chèn, xóa, gộp, tách...) nằm trong thẻ Layout của nhóm Table Tools.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Giao của hàng và cột gọi là gì?", opts: ["Bảng", "Ô (Cell)", "Dòng", "Kẻ"], a: 1, exp: "Ô là đơn vị nhỏ nhất trong bảng." },
+                        { q: "Để tạo bảng, ta vào thẻ nào?", opts: ["Home", "Insert", "View", "Review"], a: 1, exp: "Insert > Table." }
+                    ]
+                },
+                {
+                    id: 13, title: "Bài 13: Tìm kiếm và thay thế",
+                    content: `
+                        <section>
+                            <h3>1. TẠI SAO PHẢI TÌM KIẾM VÀ THAY THẾ?</h3>
+                            <p class="readable">Với văn bản dài, công cụ Tìm kiếm và Thay thế giúp thực hiện nhanh chóng, chính xác, tiết kiệm thời gian và không bỏ sót.</p>
+                        </section>
+                        <section>
+                            <h3>2. SỬ DỤNG CÔNG CỤ</h3>
+                            <p class="readable"><strong>Tìm kiếm (Find):</strong> Thẻ Home > Editing > Find. Nhập từ cần tìm. Kết quả sẽ được đánh dấu.</p>
+                            <p class="readable"><strong>Thay thế (Replace):</strong> Thẻ Home > Editing > Replace. Nhập từ cần tìm và từ thay thế. Chọn Replace (thay từng từ) hoặc Replace All (thay tất cả).</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Công cụ Tìm kiếm và Thay thế giúp tìm kiếm, thay thế từ hoặc cụm từ theo yêu cầu một cách nhanh chóng và chính xác.</li>
+                            <li>Lệnh Find (Tìm kiếm) và Replace (Thay thế) nằm trong nhóm lệnh Editing của thẻ Home.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Phím tắt để mở hộp thoại Tìm kiếm là gì?", opts: ["Ctrl+C", "Ctrl+F", "Ctrl+P", "Ctrl+V"], a: 1, exp: "Find starts with F (Find)." },
+                        { q: "Lệnh 'Replace All' có tác dụng gì?", opts: ["Thay thế từng từ", "Thay thế tất cả các từ tìm được", "Xóa hết văn bản", "Tìm kiếm thôi"], a: 1, exp: "Thay thế toàn bộ các từ khớp lệnh." }
+                    ]
+                },
+                {
+                    id: 14, title: "Bài 14: Thực hành tổng hợp",
+                    content: `
+                        <section>
+                            <h3>NHIỆM VỤ: HOÀN THIỆN SỔ LƯU NIỆM</h3>
+                            <p class="readable">Sử dụng các kĩ năng đã học để hoàn thành cuốn sổ lưu niệm của lớp:</p>
+                            <ul class="readable">
+                                <li>Soạn thảo văn bản, định dạng font chữ, đoạn văn.</li>
+                                <li>Chèn hình ảnh minh họa.</li>
+                                <li>Tạo bảng danh sách lớp.</li>
+                                <li>Tạo trang bìa (Insert > Cover Page).</li>
+                                <li>Kiểm tra lỗi chính tả, bố cục.</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Vận dụng tổng hợp các kiến thức và kĩ năng đã học để tạo văn bản hoàn chỉnh.</li>
+                            <li>Biết cách tập hợp nội dung từ nhiều tệp khác nhau.</li>
+                            <li>Biết cách tạo trang bìa cho văn bản.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Để chèn trang bìa, ta chọn lệnh nào?", opts: ["Blank Page", "Cover Page", "Page Break", "Table"], a: 1, exp: "Cover Page trong thẻ Insert." }
+                    ]
+                }
+            ]
+        },
+        {
+            topic: "CHỦ ĐỀ 6: GIẢI QUYẾT VẤN ĐỀ VỚI MÁY TÍNH",
+            lessons: [
+                {
+                    id: 15, title: "Bài 15: Thuật toán",
+                    content: `
+                        <section>
+                            <h3>1. THUẬT TOÁN</h3>
+                            <p class="readable"><strong>Thuật toán</strong> là một dãy các chỉ dẫn rõ ràng, có trình tự sao cho khi thực hiện những chỉ dẫn này người ta giải quyết được vấn đề hoặc nhiệm vụ đã cho.</p>
+                            <p class="readable">Thuật toán có <strong>đầu vào (Input)</strong> và <strong>đầu ra (Output)</strong>.</p>
+                        </section>
+                        <section>
+                            <h3>2. MÔ TẢ THUẬT TOÁN</h3>
+                            <p class="readable">Có hai cách mô tả:</p>
+                            <ul class="readable">
+                                <li><strong>Liệt kê:</strong> Dùng ngôn ngữ tự nhiên liệt kê các bước.</li>
+                                <li><strong>Sơ đồ khối:</strong> Dùng các hình khối và mũi tên. Hình thoi (điều kiện), hình chữ nhật (xử lí), hình ovan (bắt đầu/kết thúc), mũi tên (trình tự).</li>
+                            </ul>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Thuật toán là một dãy các chỉ dẫn rõ ràng, có trình tự để giải quyết vấn đề.</li>
+                            <li>Có hai cách mô tả thuật toán: liệt kê các bước bằng ngôn ngữ tự nhiên và sử dụng sơ đồ khối.</li>
+                            <li>Sơ đồ khối dùng các hình mô tả các bước và mũi tên chỉ thứ tự thực hiện.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Đầu vào của thuật toán làm món trứng rán là gì?", opts: ["Đĩa trứng rán thơm ngon", "Trứng sống, gia vị, dầu ăn", "Cái chảo", "Bếp gas"], a: 1, exp: "Nguyên liệu ban đầu là đầu vào." },
+                        { q: "Trong sơ đồ khối, hình thoi dùng để làm gì?", opts: ["Bắt đầu", "Kết thúc", "Kiểm tra điều kiện", "Tính toán"], a: 2, exp: "Hình thoi dùng cho bước kiểm tra điều kiện (Đúng/Sai)." }
+                    ]
+                },
+                {
+                    id: 16, title: "Bài 16: Các cấu trúc điều khiển",
+                    content: `
+                        <section>
+                            <h3>1. CẤU TRÚC TUẦN TỰ</h3>
+                            <p class="readable">Các bước được thực hiện lần lượt theo thứ tự từ trên xuống dưới, từ bắt đầu đến kết thúc.</p>
+                        </section>
+                        <section>
+                            <h3>2. CẤU TRÚC RẼ NHÁNH</h3>
+                            <p class="readable">Dùng khi cần kiểm tra điều kiện. Nếu điều kiện đúng thì làm việc A, nếu sai thì làm việc B (dạng đủ) hoặc không làm gì (dạng thiếu).</p>
+                        </section>
+                        <section>
+                            <h3>3. CẤU TRÚC LẶP</h3>
+                            <p class="readable">Dùng để mô tả các bước được thực hiện lặp đi lặp lại nhiều lần. Bao giờ cũng có bước kiểm tra điều kiện để kết thúc lặp.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Ba cấu trúc điều khiển cơ bản là: Tuần tự, Rẽ nhánh và Lặp.</li>
+                            <li>Cấu trúc tuần tự: thực hiện lần lượt các lệnh.</li>
+                            <li>Cấu trúc rẽ nhánh: thực hiện lệnh dựa trên điều kiện (Nếu... thì...).</li>
+                            <li>Cấu trúc lặp: thực hiện lặp lại các lệnh khi điều kiện còn đúng.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Cấu trúc 'Nếu trời mưa thì em nghỉ học' là gì?", opts: ["Tuần tự", "Lặp", "Rẽ nhánh", "Hỗn hợp"], a: 2, exp: "Có điều kiện 'Nếu... thì...'." },
+                        { q: "Cấu trúc nào thực hiện công việc nhiều lần?", opts: ["Tuần tự", "Rẽ nhánh", "Lặp", "Tất cả"], a: 2, exp: "Lặp dùng cho công việc lặp lại." }
+                    ]
+                },
+                {
+                    id: 17, title: "Bài 17: Chương trình máy tính",
+                    content: `
+                        <section>
+                            <h3>1. CHƯƠNG TRÌNH MÁY TÍNH</h3>
+                            <p class="readable">Máy tính không hiểu ngôn ngữ tự nhiên hay sơ đồ khối. Cần dùng <strong>ngôn ngữ lập trình</strong> để viết chương trình chỉ dẫn máy tính.</p>
+                            <p class="readable"><strong>Chương trình</strong> là tập hợp các lệnh viết bằng ngôn ngữ lập trình, mô tả thuật toán để máy tính hiểu và thực hiện.</p>
+                        </section>
+                        <section>
+                            <h3>2. VÍ DỤ VỚI SCRATCH</h3>
+                            <p class="readable">Scratch là ngôn ngữ lập trình trực quan (kéo thả) phù hợp với học sinh. Chương trình Scratch gồm các khối lệnh lắp ghép với nhau để điều khiển nhân vật.</p>
+                        </section>
+                    `,
+                    summary: `
+                        <ul>
+                            <li>Chương trình là mô tả thuật toán để máy tính "hiểu" và thực hiện được.</li>
+                            <li>Chương trình dựa trên các dữ liệu đầu vào, tiến hành các bước xử lí để trả lại kết quả đầu ra.</li>
+                            <li>Ngôn ngữ lập trình được dùng để viết chương trình máy tính (ví dụ: Scratch, Python, Pascal...).</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Máy tính có hiểu ngôn ngữ tiếng Việt không?", opts: ["Có", "Không, chỉ hiểu ngôn ngữ máy", "Hiểu một chút", "Tùy máy"], a: 1, exp: "Máy tính cần chương trình viết bằng ngôn ngữ lập trình." },
+                        { q: "Scratch là gì?", opts: ["Trò chơi", "Ngôn ngữ lập trình trực quan", "Phần mềm vẽ", "Máy tính"], a: 1, exp: "Scratch dùng để lập trình kéo thả." }
+                    ]
+                }
+            ]
+        }
+    ];
+
+    // --- LOGIC ỨNG DỤNG (GIỮ NGUYÊN) ---
+    let currentLessonId = 1;
+    let currentLessonData = null;
+
+    function renderSidebar() {
+        const list = document.getElementById('toc-list');
+        list.innerHTML = '';
+        bookData.forEach(topic => {
+            const topicEl = document.createElement('li');
+            topicEl.className = 'toc-topic';
+            topicEl.innerText = topic.topic;
+            list.appendChild(topicEl);
+
+            topic.lessons.forEach(lesson => {
+                const item = document.createElement('li');
+                item.className = 'toc-item';
+                item.innerText = lesson.title;
+                item.onclick = () => loadLesson(lesson.id);
+                item.dataset.id = lesson.id;
+                list.appendChild(item);
+            });
+        });
+    }
+
+    function loadLesson(id) {
+        let lesson = null;
+        for (const t of bookData) {
+            const found = t.lessons.find(l => l.id === id);
+            if (found) { lesson = found; break; }
+        }
+        if (!lesson) return;
+
+        currentLessonData = lesson;
+        currentLessonId = id;
+
+        document.querySelectorAll('.toc-item').forEach(el => {
+            el.classList.toggle('active', parseInt(el.dataset.id) === id);
+        });
+
+        const viewer = document.getElementById('content-viewer');
+        
+        let quizHTML = '';
+        if (lesson.quiz && lesson.quiz.length > 0) {
+            quizHTML = `<div class="quiz-container">
+                <h2 style="text-align:center; color:var(--danger-color); text-transform:uppercase;">📝 Bài Kiểm Tra (Bắt buộc)</h2>
+                
+                <div class="student-info-form">
+                    <div>
+                        <label><strong>Họ và tên:</strong></label>
+                        <input type="text" id="studentName" placeholder="Nhập tên của em..." oninput="checkQuizLock()" style="padding:10px; width:100%; margin-top:5px; border:1px solid #ccc; border-radius:4px;">
+                    </div>
+                    <div>
+                        <label><strong>Lớp:</strong></label>
+                        <input type="text" id="studentClass" placeholder="Ví dụ: 6A1" oninput="checkQuizLock()" style="padding:10px; width:100%; margin-top:5px; border:1px solid #ccc; border-radius:4px;">
+                    </div>
+                </div>
+
+                <div class="lock-message" id="lock-msg">⚠️ Em hãy điền đầy đủ Họ tên và Lớp để mở khóa bài kiểm tra!</div>
+
+                <div id="quiz-content" class="quiz-locked">
+                    ${lesson.quiz.map((q, idx) => `
+                        <div class="quiz-question">
+                            <p style="font-weight:bold; font-size:1.1em;">Câu ${idx+1}: ${q.q}</p>
+                            <div class="quiz-options">
+                                ${q.opts.map((opt, oIdx) => `
+                                    <label><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>
+                                `).join('')}
+                            </div>
+                            <div class="explanation" id="explain-${idx}"></div>
+                        </div>
+                    `).join('')}
+                    <button class="btn-submit" id="btn-submit" onclick="checkQuiz()" disabled>NỘP BÀI & CHẤM ĐIỂM</button>
+                </div>
+                
+                <div id="quiz-result" class="box" style="display:none; text-align:center; font-weight:bold; font-size:1.2em;"></div>
+            </div>`;
+        }
+
+        const html = `
+            <article class="lesson-content">
+                <div class="lesson-header">
+                    <h1>${lesson.title}</h1>
+                </div>
+                
+                ${lesson.content}
+
+                <div class="box box-summary">
+                    <h3>GHI NHỚ (Em hãy học thuộc)</h3>
+                    <div class="readable">${lesson.summary}</div>
+                </div>
+
+                ${quizHTML}
+                
+                <div style="margin-top:60px; border-top:1px solid #ddd; padding-top:20px;">
+                    <h3 style="color:#666;">📜 Lịch sử học tập bài này</h3>
+                    <table class="history-table">
+                        <thead><tr><th>Thời gian</th><th>Họ tên</th><th>Lớp</th><th>Điểm</th><th>Nhận xét</th></tr></thead>
+                        <tbody id="lesson-history-body"></tbody>
+                    </table>
+                </div>
+            </article>
+        `;
+        
+        viewer.innerHTML = html;
+        viewer.scrollTop = 0;
+
+        attachTTSEvents();
+        loadLocalHistory();
+        checkQuizLock();
+        
+        if (window.innerWidth < 768) {
+            document.getElementById('sidebar').classList.add('collapsed');
+        }
+    }
+
+    function checkQuizLock() {
+        const name = document.getElementById('studentName');
+        const cls = document.getElementById('studentClass');
+        const quizContent = document.getElementById('quiz-content');
+        const btnSubmit = document.getElementById('btn-submit');
+        const lockMsg = document.getElementById('lock-msg');
+
+        if (!quizContent) return;
+
+        if (name.value.trim() !== "" && cls.value.trim() !== "") {
+            quizContent.classList.remove('quiz-locked');
+            btnSubmit.disabled = false;
+            lockMsg.style.display = 'none';
+        } else {
+            quizContent.classList.add('quiz-locked');
+            btnSubmit.disabled = true;
+            lockMsg.style.display = 'block';
+        }
+    }
+
+    function attachTTSEvents() {
+        document.querySelectorAll('.readable').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                speak(el);
+            });
+        });
+    }
+
+    function speak(element) {
+        window.speechSynthesis.cancel();
+        document.querySelectorAll('.reading-active').forEach(e => e.classList.remove('reading-active'));
+        
+        element.classList.add('reading-active');
+        const text = element.innerText;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'vi-VN';
+        
+        const voices = window.speechSynthesis.getVoices();
+        const vnVoice = voices.find(v => v.lang.includes('vi') && (v.name.includes('Nam') || v.name.includes('Southern'))) || voices.find(v => v.lang.includes('vi'));
+        if (vnVoice) u.voice = vnVoice;
+
+        u.onend = () => element.classList.remove('reading-active');
+        window.speechSynthesis.speak(u);
+    }
+
+    function checkQuiz() {
+        const name = document.getElementById('studentName').value;
+        const cls = document.getElementById('studentClass').value;
+        
+        if (!name || !cls) { alert("Em hãy nhập đủ Họ tên và Lớp!"); return; }
+
+        let score = 0;
+        const total = currentLessonData.quiz.length;
+        
+        currentLessonData.quiz.forEach((q, idx) => {
+            const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+            const explain = document.getElementById(`explain-${idx}`);
+            explain.style.display = 'block';
+            
+            if (selected && parseInt(selected.value) === q.a) {
+                score++;
+                explain.style.color = '#155724';
+                explain.style.backgroundColor = '#d4edda';
+                explain.style.borderColor = '#c3e6cb';
+                explain.innerHTML = "✅ <strong>Đúng rồi!</strong> " + q.exp;
+            } else {
+                explain.style.color = '#721c24';
+                explain.style.backgroundColor = '#f8d7da';
+                explain.style.borderColor = '#f5c6cb';
+                explain.innerHTML = "❌ <strong>Sai rồi.</strong> " + q.exp;
+            }
+        });
+
+        const finalScore = (score / total) * 10;
+        let comment = finalScore >= 8 ? "Xuất sắc! Em rất giỏi." : (finalScore >= 5 ? "Đạt yêu cầu. Cố gắng thêm nhé." : "Cần ôn lại bài kĩ hơn.");
+        
+        const resBox = document.getElementById('quiz-result');
+        resBox.style.display = 'block';
+        resBox.className = finalScore >= 5 ? "box box-summary" : "box box-activity";
+        resBox.innerHTML = `KẾT QUẢ: ${finalScore.toFixed(1)}/10 ĐIỂM<br><span style="font-weight:normal">${comment}</span>`;
+
+        saveHistory(name, cls, finalScore.toFixed(1), comment);
+        resBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function saveHistory(name, cls, score, comment) {
+        const record = {
+            date: new Date().toLocaleString('vi-VN'),
+            lesson: currentLessonData.title,
+            name: name,
+            class: cls,
+            score: score,
+            comment: comment
+        };
+        let history = JSON.parse(localStorage.getItem('tinHoc6History')) || [];
+        history.push(record);
+        localStorage.setItem('tinHoc6History', JSON.stringify(history));
+        loadLocalHistory();
+    }
+
+    function loadLocalHistory() {
+        let history = JSON.parse(localStorage.getItem('tinHoc6History')) || [];
+        const lessonHistory = history.filter(h => h.lesson === currentLessonData.title).reverse();
+        
+        const tbody = document.getElementById('lesson-history-body');
+        if(tbody) {
+            tbody.innerHTML = lessonHistory.length > 0 ? lessonHistory.map(h => `
+                <tr>
+                    <td>${h.date}</td>
+                    <td>${h.name}</td>
+                    <td>${h.class}</td>
+                    <td style="font-weight:bold; color:${parseFloat(h.score)>=5?'green':'red'}">${h.score}</td>
+                    <td>${h.comment}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align:center">Chưa có lịch sử làm bài.</td></tr>';
+        }
+    }
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('collapsed');
+    }
+    function toggleTheme() {
+        document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    function adjustFont(delta) {
+        const current = parseInt(getComputedStyle(document.body).getPropertyValue('--font-base'));
+        document.documentElement.style.setProperty('--font-base', (current + delta) + 'px');
+    }
+    function changeTextColor(color) {
+        document.documentElement.style.setProperty('--text-color', color);
+    }
+
+    // --- AI LOGIC ---
+    const aiDict = {
+        "thông tin": "Thông tin là những hiểu biết của con người về thế giới xung quanh và về chính bản thân mình (SGK Bài 1).",
+        "dữ liệu": "Dữ liệu là những gì con người tiếp nhận để có được thông tin. Dữ liệu được thể hiện dưới dạng những con số, văn bản, hình ảnh, kí hiệu... (SGK Bài 1).",
+        "vật mang tin": "Vật mang tin là phương tiện được dùng để lưu trữ và truyền tải thông tin, ví dụ như giấy viết, đĩa CD, thẻ nhớ... (SGK Bài 1).",
+        "bit": "Bit là đơn vị nhỏ nhất để biểu diễn thông tin trong máy tính, chỉ có giá trị 0 hoặc 1 (SGK Bài 3).",
+        "byte": "Byte là đơn vị đo dung lượng nhớ, 1 Byte = 8 Bit (SGK Bài 3).",
+        "internet": "Internet là mạng liên kết các mạng máy tính trên khắp thế giới (SGK Bài 5).",
+        "virus": "Virus máy tính là một loại phần mềm độc hại có thể tự sao chép và phá hoại dữ liệu.",
+        "thuật toán": "Thuật toán là một dãy các chỉ dẫn rõ ràng, có trình tự sao cho khi thực hiện những chỉ dẫn này người ta giải quyết được vấn đề (SGK Bài 15).",
+        "scratch": "Scratch là ngôn ngữ lập trình trực quan, sử dụng các khối lệnh lắp ghép, rất phù hợp cho học sinh (SGK Bài 17).",
+        "www": "World Wide Web (WWW) là mạng thông tin toàn cầu, liên kết các website trên Internet (SGK Bài 6).",
+        "trình duyệt": "Phần mềm để xem các trang web, ví dụ: Chrome, Cốc Cốc, Firefox (SGK Bài 6).",
+        "mạng máy tính": "Tập hợp các máy tính được nối với nhau để chia sẻ dữ liệu và thiết bị (SGK Bài 4).",
+        "sơ đồ tư duy": "Sơ đồ tư duy là phương pháp trình bày thông tin một cách trực quan bằng cách sử dụng văn bản, hình ảnh và các đường nối (SGK Bài 10)."
+    };
+
+    function toggleAIPopup() {
+        const popup = document.getElementById('ai-popup');
+        popup.style.display = (popup.style.display === 'none' || popup.style.display === '') ? 'block' : 'none';
+    }
+
+    document.addEventListener('mouseup', () => {
+        const sel = window.getSelection().toString().toLowerCase().trim();
+        if (sel.length > 0) {
+            document.getElementById('ai-input').value = sel;
+            if (aiDict[sel]) {
+                showAI(sel.toUpperCase(), aiDict[sel]);
+                document.getElementById('ai-popup').style.display = 'block';
+            }
+        }
+    });
+
+    function manualAIQuery() {
+        const query = document.getElementById('ai-input').value.toLowerCase().trim();
+        if (!query) return;
+
+        let content = "";
+        if (aiDict[query]) {
+            content = aiDict[query];
+        } else {
+            content = `AI (Giả lập) chưa có định nghĩa cho "${query}". Em hãy nhấn nút "Hỏi ChatGPT" hoặc "Hỏi Gemini" bên dưới để tra cứu online nhé!`;
+        }
+        showAI(query.toUpperCase(), content);
+    }
+
+    function showAI(title, content) {
+        document.getElementById('ai-content').innerHTML = `<strong style="color:var(--primary-color)">${title}:</strong> ${content}`;
+    }
+
+    function askOnline(type) {
+        const q = document.getElementById('ai-input').value || "";
+        if(!q) { alert("Em hãy nhập từ khóa hoặc bôi đen văn bản trước nhé!"); return;}
+        
+        const p = "Giải thích đơn giản cho học sinh lớp 6 về: " + q;
+        const url = type === 'gpt' ? `https://chat.openai.com/?q=${encodeURIComponent(p)}` : `https://gemini.google.com/app?q=${encodeURIComponent(p)}`;
+        window.open(url, '_blank');
+    }
+
+    window.onload = () => {
+        renderSidebar();
+        // Không load bài nào mặc định để hiện trang chào mừng
+        // Load giọng đọc
+        window.speechSynthesis.onvoiceschanged = () => {};
+    };
+
+</script>
+</body>
+</html>
